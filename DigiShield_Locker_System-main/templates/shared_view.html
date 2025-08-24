@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shared Documents - Digital Locker</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Shared Documents from {{ owner.name }}</h1>
+        
+        <div class="shared-documents">
+            {% for doc in documents %}
+            <div class="document-card">
+                <div class="card-header">
+                    <h3>{{ doc }}</h3>
+                </div>
+                
+                <div class="card-preview">
+                    {% if doc in owner_uploads %}
+                        {% if owner_uploads[doc].endswith('.pdf') %}
+                            <div class="pdf-thumbnail" onclick="showFullPreview('{{ owner_uploads[doc] }}')">
+                                <i class="fas fa-file-pdf"></i>
+                                <span>PDF Preview</span>
+                            </div>
+                        {% else %}
+                            <img src="{{ url_for('shared_file', user_id=owner.id, filename=owner_uploads[doc]) }}" 
+                                 alt="{{ doc }}" 
+                                 class="image-thumbnail"
+                                 onclick="showFullPreview('{{ owner_uploads[doc] }}')">
+                        {% endif %}
+                    {% endif %}
+                </div>
+                
+                <div class="card-actions">
+                    <a href="{{ url_for('shared_file', user_id=owner.id, filename=owner_uploads[doc]) }}" 
+                       class="download-btn" download>
+                        <i class="fas fa-download"></i> Download
+                    </a>
+                    <button class="preview-btn" onclick="showExtractedData('{{ doc }}')">
+                        <i class="fas fa-eye"></i> Preview Details
+                    </button>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

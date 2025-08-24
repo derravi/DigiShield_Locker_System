@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - DigiShield </title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary-color: #3f37c9;
+            --accent-color: #4895ef;
+            --light-color: #f8f9fa;
+            --dark-color: #212529;
+            --success-color: #4bb543;
+            --error-color: #ff3333;
+            --border-radius: 8px;
+            --box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--dark-color);
+        }
+
+        .auth-container {
+            background: white;
+            width: 100%;
+            max-width: 420px;
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s ease;
+        }
+
+        .auth-container:hover {
+            transform: translateY(-5px);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            font-size: 1.8rem;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        label {
+            font-weight: 500;
+            color: var(--dark-color);
+            font-size: 0.9rem;
+        }
+
+        input {
+            padding: 0.8rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.9rem;
+            border-radius: var(--border-radius);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .auth-links {
+            margin-top: 1.5rem;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        .auth-links a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .auth-links a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+
+        .flash-messages {
+            margin-bottom: 1.5rem;
+        }
+
+        .flash-success {
+            background-color: rgba(75, 181, 67, 0.1);
+            color: var(--success-color);
+            padding: 0.8rem 1rem;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--success-color);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .flash-error {
+            background-color: rgba(255, 51, 51, 0.1);
+            color: var(--error-color);
+            padding: 0.8rem 1rem;
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--error-color);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .logo img {
+            height: 50px;
+        }
+
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 1.5rem;
+                margin: 0 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated security grid background -->
+    <div class="security-grid"></div>
+    
+    <!-- Floating authentication dots -->
+    <div class="auth-dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+    
+    <div class="admin-auth-container">
+        <div class="logo">
+            <!-- Shield with lock icon for admin -->
+            <svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#4a6cf7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                <rect x="8" y="9" width="8" height="5" rx="1" fill="#4a6cf7" stroke="none"/>
+                <line x1="12" y1="14" x2="12" y2="16"/>
+            </svg>
+            <h1>DigiShield <span>Admin</span></h1>
+        </div>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-{{ category }}">
+                            <i class="fas fa-{{ 'check-circle' if category == 'success' else 'exclamation-triangle' }}"></i>
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="{{ url_for('admin_login') }}" class="auth-form">
+            <div class="form-group floating">
+                <i class="fas fa-user-shield"></i>
+                <input type="email" id="email" name="email" required placeholder=" ">
+                <label for="email">Admin Email</label>
+                <div class="underline"></div>
+            </div>
+            <div class="form-group floating">
+                <i class="fas fa-key"></i>
+                <input type="password" id="password" name="password" required placeholder=" ">
+                <label for="password">Password</label>
+                <div class="underline"></div>
+            </div>
+            <button type="submit" class="btn-secure">
+                <span>Authenticate</span>
+                <svg viewBox="0 0 24 24" width="20">
+                    <path d="M5 12h14M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/>
+                </svg>
+            </button>
+        </form>
+        
+        <div class="auth-links">
+            <a href="{{ url_for('login') }}" class="back-link">
+                <svg viewBox="0 0 24 24" width="14">
+                    <path d="M19 12H5M12 19l-7-7 7-7" fill="none" stroke="currentColor" stroke-width="2"/>
+                </svg>
+                Back to User Portal
+            </a>
+        </div>
+        
+        <div class="security-badge">
+            <i class="fas fa-fingerprint"></i>
+            <span>Admin Authentication Required</span>
+        </div>
+    </div>
+
+    <style>
+        :root {
+            --primary-blue: #4a6cf7;
+            --dark-blue: #3a5ce4;
+            --admin-purple: #6a4cff;
+            --error-red: #ff4d4f;
+            --success-green: #52c41a;
+            --text-dark: #2d3748;
+            --text-light: #f8fafc;
+            --grid-line: rgba(74, 108, 247, 0.05);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7ff;
+            color: var(--text-dark);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        /* Animated security grid background */
+        .security-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            animation: gridMove 40s linear infinite;
+        }
+        
+        @keyframes gridMove {
+            0% {
+                background-position: 0 0;
+            }
+            100% {
+                background-position: 1000px 1000px;
+            }
+        }
+        
+        /* Floating authentication dots */
+        .auth-dots {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .dot {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--primary-blue), transparent 70%);
+            opacity: 0.1;
+            filter: blur(10px);
+            animation: float 15s infinite linear;
+        }
+        
+        .dot:nth-child(1) {
+            width: 300px;
+            height: 300px;
+            top: 10%;
+            left: 5%;
+            animation-duration: 25s;
+        }
+        
+        .dot:nth-child(2) {
+            width: 200px;
+            height: 200px;
+            top: 60%;
+            right: 10%;
+            animation-duration: 20s;
+            animation-delay: 2s;
+        }
+        
+        .dot:nth-child(3) {
+            width: 250px;
+            height: 250px;
+            bottom: 10%;
+            left: 20%;
+            animation-duration: 30s;
+            animation-delay: 1s;
+        }
+        
+        .dot:nth-child(4) {
+            width: 150px;
+            height: 150px;
+            top: 30%;
+            right: 25%;
+            animation-duration: 18s;
+            animation-delay: 3s;
+        }
+        
+        .dot:nth-child(5) {
+            width: 350px;
+            height: 350px;
+            bottom: 20%;
+            right: 15%;
+            animation-duration: 22s;
+            animation-delay: 4s;
+        }
+        
+        @keyframes float {
+            0%, 100% {
+                transform: translate(0, 0);
+            }
+            25% {
+                transform: translate(50px, 30px);
+            }
+            50% {
+                transform: translate(0, 60px);
+            }
+            75% {
+                transform: translate(-50px, 30px);
+            }
+        }
+        
+        /* Main container */
+        .admin-auth-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(74, 108, 247, 0.15);
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            margin: 20px;
+            z-index: 1;
+            transform: translateY(0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid rgba(74, 108, 247, 0.1);
+            backdrop-filter: blur(5px);
+        }
+        
+        .admin-auth-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(74, 108, 247, 0.25);
+        }
+        
+        /* Logo styling */
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo svg {
+            margin-bottom: 15px;
+        }
+        
+        .logo h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-dark);
+            letter-spacing: 0.5px;
+        }
+        
+        .logo h1 span {
+            color: var(--admin-purple);
+            font-weight: 600;
+        }
+        
+        /* Form styling */
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .form-group {
+            position: relative;
+        }
+        
+        .form-group.floating {
+            margin-bottom: 20px;
+        }
+        
+        .form-group.floating i {
+            position: absolute;
+            left: 0;
+            top: 16px;
+            color: var(--primary-blue);
+            font-size: 18px;
+        }
+        
+        .form-group.floating input {
+            width: 100%;
+            padding: 16px 0 16px 30px;
+            font-size: 16px;
+            border: none;
+            border-bottom: 1px solid #e2e8f0;
+            background: transparent;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group.floating label {
+            position: absolute;
+            top: 16px;
+            left: 30px;
+            color: #718096;
+            pointer-events: none;
+            transition: all 0.3s ease;
+        }
+        
+        .form-group.floating input:focus ~ label,
+        .form-group.floating input:not(:placeholder-shown) ~ label {
+            top: -15px;
+            font-size: 12px;
+            color: var(--primary-blue);
+            left: 0;
+        }
+        
+        .form-group .underline {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: var(--primary-blue);
+            transition: width 0.3s ease;
+        }
+        
+        .form-group.floating input:focus ~ .underline {
+            width: 100%;
+        }
+        
+        /* Button styling */
+        .btn-secure {
+            background: linear-gradient(135deg, var(--primary-blue), var(--admin-purple));
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .btn-secure:hover {
+            background: linear-gradient(135deg, var(--dark-blue), #5a3cf7);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(74, 108, 247, 0.4);
+        }
+        
+        .btn-secure svg {
+            transition: transform 0.3s ease;
+        }
+        
+        .btn-secure:hover svg {
+            transform: translateX(5px);
+        }
+        
+        /* Links styling */
+        .auth-links {
+            text-align: center;
+            margin-top: 25px;
+        }
+        
+        .back-link {
+            color: #718096;
+            text-decoration: none;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s ease;
+        }
+        
+        .back-link:hover {
+            color: var(--primary-blue);
+        }
+        
+        .back-link svg {
+            transition: transform 0.3s ease;
+        }
+        
+        .back-link:hover svg {
+            transform: translateX(-3px);
+        }
+        
+        /* Flash messages */
+        .flash-messages {
+            margin-bottom: 20px;
+        }
+        
+        .flash-success {
+            color: var(--success-green);
+            background: rgba(82, 196, 26, 0.1);
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--success-green);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .flash-error {
+            color: var(--error-red);
+            background: rgba(255, 77, 79, 0.1);
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 3px solid var(--error-red);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Security badge */
+        .security-badge {
+            background: rgba(74, 108, 247, 0.1);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-top: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: var(--primary-blue);
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px dashed rgba(74, 108, 247, 0.3);
+        }
+        
+        .security-badge i {
+            font-size: 16px;
+        }
+    </style>
+</body>
+</html>

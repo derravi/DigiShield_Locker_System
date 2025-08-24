@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DigiShield</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Add QR Code library -->
+    <script src="https://cdn.rawgit.com/davidshimjs/qrcodejs/gh-pages/qrcode.min.js"></script>
+    <style>
+        /* Additional styles for document preview */
+        .document-preview-container {
+            position: relative;
+            width: 100%;
+            height: 180px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            margin-bottom: 10px;
+            background-color: #f9f9f9;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .preview-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .document-preview-container:hover .preview-overlay {
+            opacity: 1;
+        }
+        
+        .preview-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+            color: #4a6baf;
+        }
+        
+        .preview-text {
+            font-size: 16px;
+            color: #555;
+            text-align: center;
+        }
+        
+        .pdf-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 20px;
+        }
+
+
+    /* Styles for the drop down list */
+    .dropdown-container {
+      width: 300px;
+      margin: 20px;
+      position: relative;
+      font-family: Arial, sans-serif;
+    }
+
+    .dropdown-label {
+      font-size: 20px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .custom-dropdown {
+      position: relative;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      font-size: 18px;
+      border: 4px solid #ccc;
+      border-radius: 10px;
+      appearance: none;
+      background-color: #f9f9f9;
+      cursor: pointer;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #4CAF50;
+      background-color: #fff;
+    }
+
+    .dropdown-icon {
+      position: absolute;
+      top: 50%;
+      right: 15px;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    </style>
+</head>
+<body>
+    
+    <!-- DigiLocker Themed Dynamic Background -->
+    <div class="digilocker-bg">
+        <!-- Document Icons (12 varieties) -->
+        <div class="doc-icon"><i class="fas fa-file-pdf"></i></div>
+        <div class="doc-icon"><i class="fas fa-id-card"></i></div>
+        <div class="doc-icon"><i class="fas fa-certificate"></i></div>
+        <div class="doc-icon"><i class="fas fa-passport"></i></div>
+        <div class="doc-icon"><i class="fas fa-graduation-cap"></i></div>
+        <div class="doc-icon"><i class="fas fa-file-invoice-dollar"></i></div>
+        <div class="doc-icon"><i class="fas fa-file-medical"></i></div>
+        <div class="doc-icon"><i class="fas fa-file-contract"></i></div>
+        <div class="doc-icon"><i class="fas fa-file-signature"></i></div>
+        <div class="doc-icon"><i class="fas fa-file-upload"></i></div>
+        <div class="doc-icon"><i class="fas fa-file-download"></i></div>
+        <div class="doc-icon"><i class="fas fa-archive"></i></div>
+        
+        <!-- Security Elements (8 varieties) -->
+        <div class="security-icon"><i class="fas fa-shield-alt"></i></div>
+        <div class="security-icon"><i class="fas fa-lock"></i></div>
+        <div class="security-icon"><i class="fas fa-fingerprint"></i></div>
+        <div class="security-icon"><i class="fas fa-key"></i></div>
+        <div class="security-icon"><i class="fas fa-user-shield"></i></div>
+        <div class="security-icon"><i class="fas fa-qrcode"></i></div>
+        <div class="security-icon"><i class="fas fa-database"></i></div>
+        <div class="security-icon"><i class="fas fa-cloud-shield-alt"></i></div>
+        
+        <!-- DigiLocker Brand Elements -->
+        <div class="digilocker-icon"><i class="fas fa-digital-tachograph"></i></div>
+        <div class="digilocker-icon"><i class="fas fa-mobile-alt"></i></div>
+        <div class="digilocker-icon"><i class="fas fa-aadhaar"></i></div>
+        <div class="digilocker-icon"><i class="fas fa-rupee-sign"></i></div>
+    </div>
+
+    <div class="container">
+        <!-- [All your existing content remains exactly the same] -->
+    </div>
+
+    <style>
+        /* DigiLocker Background Styles */
+        .digilocker-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            overflow: hidden;
+            background-color: #f8fafc;
+        }
+        
+        /* Document Icons */
+        .doc-icon {
+            position: absolute;
+            color: rgba(44, 131, 246, 0.15);
+            font-size: 3.5rem;
+            animation: float 30s infinite linear;
+            z-index: 1;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        /* Security Icons */
+        .security-icon {
+            position: absolute;
+            color: rgba(42, 187, 155, 0.15);
+            font-size: 3.2rem;
+            animation: float 35s infinite linear reverse;
+            z-index: 1;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        /* DigiLocker Brand Icons */
+        .digilocker-icon {
+            position: absolute;
+            color: rgba(106, 76, 255, 0.12);
+            font-size: 4rem;
+            animation: float 40s infinite linear;
+            z-index: 1;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        /* Position all elements with balanced distribution */
+        .doc-icon:nth-child(1) { top: 12%; left: 8%; animation-delay: 0s; }
+        .doc-icon:nth-child(2) { top: 68%; left: 12%; animation-delay: 5s; }
+        .doc-icon:nth-child(3) { top: 22%; left: 82%; animation-delay: 10s; }
+        .doc-icon:nth-child(4) { top: 78%; left: 78%; animation-delay: 15s; }
+        .doc-icon:nth-child(5) { top: 45%; left: 45%; animation-delay: 20s; }
+        .doc-icon:nth-child(6) { top: 18%; left: 35%; animation-delay: 25s; }
+        .doc-icon:nth-child(7) { top: 62%; left: 65%; animation-delay: 30s; }
+        .doc-icon:nth-child(8) { top: 38%; left: 22%; animation-delay: 35s; }
+        .doc-icon:nth-child(9) { top: 72%; left: 55%; animation-delay: 40s; }
+        .doc-icon:nth-child(10) { top: 25%; left: 65%; animation-delay: 45s; }
+        .doc-icon:nth-child(11) { top: 55%; left: 25%; animation-delay: 50s; }
+        .doc-icon:nth-child(12) { top: 85%; left: 85%; animation-delay: 55s; }
+        
+        .security-icon:nth-child(13) { top: 15%; left: 60%; animation-delay: 3s; }
+        .security-icon:nth-child(14) { top: 70%; left: 30%; animation-delay: 8s; }
+        .security-icon:nth-child(15) { top: 20%; left: 40%; animation-delay: 13s; }
+        .security-icon:nth-child(16) { top: 65%; left: 60%; animation-delay: 18s; }
+        .security-icon:nth-child(17) { top: 35%; left: 15%; animation-delay: 23s; }
+        .security-icon:nth-child(18) { top: 80%; left: 75%; animation-delay: 28s; }
+        .security-icon:nth-child(19) { top: 50%; left: 85%; animation-delay: 33s; }
+        .security-icon:nth-child(20) { top: 60%; left: 40%; animation-delay: 38s; }
+        
+        .digilocker-icon:nth-child(21) { top: 30%; left: 75%; animation-delay: 7s; }
+        .digilocker-icon:nth-child(22) { top: 65%; left: 20%; animation-delay: 22s; }
+        .digilocker-icon:nth-child(23) { top: 40%; left: 50%; animation-delay: 37s; }
+        .digilocker-icon:nth-child(24) { top: 75%; left: 45%; animation-delay: 52s; }
+        
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(50px, 40px) rotate(5deg); }
+            50% { transform: translate(0, 80px) rotate(0deg); }
+            75% { transform: translate(-50px, 40px) rotate(-5deg); }
+        }
+        
+        /* Hover effects for interactivity */
+        .doc-icon:hover, .security-icon:hover, .digilocker-icon:hover {
+            opacity: 0.25;
+            transform: scale(1.1);
+            transition: all 0.3s ease;
+        }
+        
+        /* Ensure content stays on top */
+        .container {
+            position: relative;
+            z-index: 1;
+        }
+        /* Make the container transparent */
+.digishield-container {
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+/* Make the login form semi-transparent */
+.digishield-login {
+    background: rgba(255, 255, 255, 0.85) !important; /* Slightly transparent white */
+    backdrop-filter: blur(5px) !important;
+}
+
+/* Optional: Make the background elements more visible */
+.doc-icon, 
+.security-icon, 
+.digilocker-icon {
+    opacity: 0.8 !important;
+}
+    </style>
+
+    <!-- [All your existing scripts remain the same] -->
+
+    <div class="container">
+        {% if 'user_id' in session %}
+        <div class="app-header">
+            <!-- Left-aligned actions (Send/Receive) -->
+            <div class="global-actions">
+                <button class="send-btn" onclick="showQRShare()">
+                    <i class="fas fa-paper-plane"></i> Send Documents
+                </button>
+                <button class="receive-btn" onclick="showAccessModal()">
+                    <i class="fas fa-download"></i> Receive Documents
+                </button>
+            </div>
+            
+            <!-- Right-aligned user controls -->
+            <div class="user-controls">
+                <!-- Notifications -->
+                <div class="notification-menu">
+                    <button class="control-btn notification-btn" onclick="toggleNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="btn-label">Notifications</span>
+                        {% if pending_notifications > 0 %}
+                            <span class="notification-badge">{{ pending_notifications }}</span>
+                        {% endif %}
+                    </button>
+                    <div id="notificationDropdown" class="notification-dropdown">
+                        <div class="notification-header">
+                            <h3>Notifications</h3>
+                            <button onclick="markAllAsRead()">Mark all as read</button>
+                        </div>
+                        <div class="notification-list">
+                            {% if notifications %}
+                                {% for notif in notifications %}
+                                    <div class="notification-item {% if not notif.read %}unread{% endif %}">
+                                        <div class="notification-content">
+                                            {{ notif.message }}
+                                        </div>
+                                        {% if notif.type == 'share_request' %}
+                                            <div class="notification-actions">
+                                                <button onclick="approveShare('{{ notif.request_id }}')">
+                                                    <i class="fas fa-check"></i> Approve
+                                                </button>
+                                                <button onclick="denyShare('{{ notif.request_id }}')">
+                                                    <i class="fas fa-times"></i> Deny
+                                                </button>
+                                            </div>
+                                        {% endif %}
+                                        <div class="notification-time">
+                                            {{ notif.created_at|timeago }}
+                                        </div>
+                                    </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="no-notifications">
+                                    No notifications
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Profile Button -->
+                <a href="{{ url_for('profile') }}" class="control-btn profile-btn">
+                    <i class="fas fa-user-circle"></i>
+                    <span class="btn-label">Profile</span>
+                </a>
+                
+                <!-- Logout Button -->
+                <a href="{{ url_for('logout') }}" class="control-btn logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span class="btn-label">Logout</span>
+                </a>
+            </div>
+        </div>
+        <div class="dropdown-container">  
+</div>
+        {% endif %}
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if 'user_id' in session %}
+        <div class="cards-container">
+            {% for doc in documents %}
+            <div class="document-card">
+                <div class="card-header">
+                    <h3>{{ doc }}</h3>
+                </div>
+                
+                <div class="card-preview">
+                    {% if doc in uploaded %}
+                        <div class="document-preview-container" onclick="showFullPreview('{{ uploaded[doc] }}')">
+                            {% if uploaded[doc].endswith('.pdf') %}
+                                <div class="pdf-preview">
+                                    <i class="fas fa-file-pdf preview-icon"></i>
+                                    <div class="preview-text">PDF Document</div>
+                                </div>
+                            {% else %}
+                                <img src="{{ url_for('uploaded_file', user_id=session['user_id'], filename=uploaded[doc]) }}" 
+                                     alt="{{ doc }}" 
+                                     class="preview-image">
+                            {% endif %}
+                            <div class="preview-overlay">
+                                <span>Document Preview</span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <div class="document-preview-container">
+                            <i class="fas fa-file-alt preview-icon"></i>
+                            <div class="preview-text">No document uploaded</div>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="card-status">
+                    {% if doc in uploaded %}
+                        <span class="status-icon uploaded"><i class="fas fa-check-circle"></i> Uploaded</span>
+                    {% else %}
+                        <span class="status-icon not-uploaded"><i class="fas fa-times-circle"></i> Not Uploaded</span>
+                    {% endif %}
+                </div>
+                
+                <div class="card-actions">
+                    <form class="upload-form" method="post" action="{{ url_for('upload_file') }}" enctype="multipart/form-data">
+                        <input type="hidden" name="document_name" value="{{ doc }}">
+                        <input type="file" name="file" id="file-{{ doc }}" class="file-input" accept=".pdf,.png,.jpg,.jpeg,.gif">
+                        <label for="file-{{ doc }}" class="browse-btn">
+                            <i class="fas fa-folder-open"></i> Browse
+                        </label>
+                    </form>
+                    {% if doc in uploaded %}
+                    <a href="{{ url_for('delete_file', document_name=doc) }}" class="delete-btn" onclick="return confirm('Are you sure you want to delete this document?')">
+                        <i class="fas fa-trash-alt"></i> Delete
+                    </a>
+                    <button class="preview-btn" onclick="showExtractedData('{{ doc }}')">
+                        <i class="fas fa-eye"></i>Text View
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="digishield-container">
+    <div class="digishield-login">
+        <div class="login-header">
+            <div class="logo">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#2c83f6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="M12 8v4"/>
+                    <path d="M12 16h.01"/>
+                </svg>
+                <h2>DigiShield</h2>
+            </div>
+            <p>Secure document storage portal</p>
+        </div>
+        
+        <div class="auth-actions">
+            <a href="{{ url_for('login') }}" class="btn btn-secure">
+                <i class="fas fa-lock"></i> Secure Login
+            </a>
+            <a href="{{ url_for('register') }}" class="btn btn-vault">
+                <i class="fas fa-file-upload"></i> Create account
+            </a>
+        </div>
+    </div>
+    
+    
+    
+    <!-- Security verification overlay -->
+    <div class="security-verification">
+        <div class="verification-badge">
+            <i class="fas fa-shield-alt"></i>
+            <span>256-bit Encryption</span>
+        </div>
+    </div>
+</div>
+
+<style>
+    :root {
+        --primary-blue: #2c83f6;
+        --dark-blue: #1a5fcc;
+        --vault-orange: #ff7e33;
+        --dark-orange: #e65c00;
+        --light-gray: #f5f7fa;
+        --medium-gray: #e1e5eb;
+        --text-dark: #2d3748;
+        --text-medium: #4a5568;
+    }
+    
+    body {
+        font-family: 'Segoe UI', 'Roboto', sans-serif;
+        background-color: var(--light-gray);
+    }
+    
+    .digishield-container {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background: linear-gradient(135deg, var(--light-gray) 0%, var(--medium-gray) 100%);
+        overflow: hidden;
+    }
+    
+    .digishield-login {
+        position: relative;
+        z-index: 10;
+        width: 380px;
+        padding: 40px;
+        background: rgba(255, 255, 255, 0.98);
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        text-align: center;
+        transform: translateY(0);
+        transition: all 0.3s ease;
+        border: 1px solid rgba(44, 131, 246, 0.1);
+    }
+    
+    .digishield-login:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.12);
+    }
+    
+    .logo {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 15px;
+    }
+    
+    .logo svg {
+        margin-right: 10px;
+    }
+    
+    .logo h2 {
+        margin: 0;
+        color: var(--text-dark);
+        font-size: 28px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+    
+    .login-header p {
+        margin: 0 0 30px;
+        color: var(--text-medium);
+        font-size: 16px;
+        font-weight: 400;
+    }
+    
+    .auth-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 14px 20px;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .btn i {
+        margin-right: 10px;
+    }
+    
+    .btn-secure {
+        background: linear-gradient(to right, var(--primary-blue), var(--dark-blue));
+        color: white;
+        box-shadow: 0 4px 15px rgba(44, 131, 246, 0.3);
+    }
+    
+    .btn-secure:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(44, 131, 246, 0.4);
+    }
+    
+    .btn-vault {
+        background: linear-gradient(to right, var(--vault-orange), var(--dark-orange));
+        color: white;
+        box-shadow: 0 4px 15px rgba(255, 126, 51, 0.3);
+    }
+    
+    .btn-vault:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(255, 126, 51, 0.4);
+    }
+    
+    /* Animated document background */
+    .bg-documents {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        overflow: hidden;
+    }
+    .cards-container {
+    background-color: transparent;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.document-card {
+    background: rgba(255, 255, 255, 0.8); /* Semi-transparent white */
+    backdrop-filter: blur(10px); /* Frosted glass effect */
+    border-radius: 10px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.document-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    background: rgba(255, 255, 255, 0.9); /* Slightly less transparent on hover */
+}
+
+/* If you want the cards themselves to be more transparent */
+.document-card {
+    background: rgba(255, 255, 255, 0.7); /* More transparent */
+    /* Rest of the styles */
+}
+
+/* For a darker transparent look */
+.document-card.dark-mode {
+    background: rgba(30, 30, 30, 0.7); /* Dark semi-transparent */
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+    
+    .document {
+        position: absolute;
+        background-color: white;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+        opacity: 0.6;
+        animation: float 15s infinite linear;
+    }
+    
+    .document:nth-child(1) {
+        width: 80px;
+        height: 100px;
+        top: 10%;
+        left: 5%;
+        animation-duration: 20s;
+        transform: rotate(5deg);
+    }
+    
+    .document:nth-child(2) {
+        width: 70px;
+        height: 90px;
+        top: 20%;
+        right: 8%;
+        animation-duration: 25s;
+        transform: rotate(-8deg);
+    }
+    
+    .document:nth-child(3) {
+        width: 90px;
+        height: 110px;
+        bottom: 15%;
+        left: 10%;
+        animation-duration: 18s;
+        transform: rotate(12deg);
+    }
+    
+    .document:nth-child(4) {
+        width: 60px;
+        height: 80px;
+        bottom: 25%;
+        right: 15%;
+        animation-duration: 22s;
+        transform: rotate(-5deg);
+    }
+    
+    .document:nth-child(5) {
+        width: 100px;
+        height: 120px;
+        top: 30%;
+        left: 20%;
+        animation-duration: 30s;
+        transform: rotate(3deg);
+    }
+    
+    .document:nth-child(6) {
+        width: 85px;
+        height: 95px;
+        top: 50%;
+        right: 20%;
+        animation-duration: 17s;
+        transform: rotate(-10deg);
+    }
+    
+    .document:nth-child(7) {
+        width: 75px;
+        height: 85px;
+        bottom: 40%;
+        left: 15%;
+        animation-duration: 24s;
+        transform: rotate(7deg);
+    }
+    
+    .document:nth-child(8) {
+        width: 65px;
+        height: 75px;
+        top: 70%;
+        right: 10%;
+        animation-duration: 19s;
+        transform: rotate(-3deg);
+    }
+    
+    @keyframes float {
+        0%, 100% {
+            transform: translateY(0) rotate(0deg);
+        }
+        25% {
+            transform: translateY(-20px) rotate(2deg);
+        }
+        50% {
+            transform: translateY(0) rotate(0deg);
+        }
+        75% {
+            transform: translateY(20px) rotate(-2deg);
+        }
+    }
+    
+    /* Security verification badge */
+    .security-verification {
+        position: absolute;
+        bottom: 20px;
+        left: 0;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        z-index: 20;
+    }
+    
+    .verification-badge {
+        background: rgba(255, 255, 255, 0.9);
+        padding: 8px 15px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        border: 1px solid rgba(44, 131, 246, 0.2);
+    }
+    
+    .verification-badge i {
+        color: var(--primary-blue);
+        margin-right: 8px;
+        font-size: 14px;
+    }
+    
+    .verification-badge span {
+        color: var(--text-medium);
+        font-size: 12px;
+        font-weight: 500;
+    }
+</style>
+</style>
+        {% endif %}
+
+        <!-- Full Preview Modal -->
+        <div id="previewModal" class="modal">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <div class="modal-content">
+                <iframe id="pdfPreview" frameborder="0"></iframe>
+                <img id="imagePreview" style="display:none;">
+            </div>
+        </div>
+        
+        <!-- Extracted Data Modal -->
+        <div id="extractedDataModal" class="modal">
+            <div class="extracted-modal-content">
+                <span class="close-btn" onclick="closeExtractedModal()">&times;</span>
+                <div class="extracted-header">
+                    <div class="document-type-badge" id="documentTypeBadge"></div>
+                </div>
+                <div class="extracted-body">
+                    <div id="extractedDataContent">
+                        <!-- Raw OCR data will be loaded here via JavaScript -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- QR Code Share Modal -->
+        <div id="qrShareModal" class="modal">
+            <div class="share-modal-content">
+                <span class="close-btn" onclick="closeQRModal()">&times;</span>
+                <h2>Send Documents</h2>
+                <div class="share-options">
+                    <div class="document-selection">
+                        <h3>Select Documents to Send</h3>
+                        <div class="document-list">
+                            {% for doc in documents %}
+                            {% if doc in uploaded %}
+                            <div class="document-checkbox">
+                                <input type="checkbox" id="share_{{ doc|replace(' ', '_') }}" name="share_docs" value="{{ doc }}">
+                                <label for="share_{{ doc|replace(' ', '_') }}">{{ doc }}</label>
+                            </div>
+                            {% endif %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="share-settings">
+                        <h3>Send Settings</h3>
+                        <div class="setting-option">
+                            <input type="checkbox" id="allowDownload" checked>
+                            <label for="allowDownload">Allow Download</label>
+                        </div>
+                        <div class="setting-option">
+                            <input type="radio" id="shareTime24" name="shareTime" value="24" checked>
+                            <label for="shareTime24">24 Hours</label>
+                            <input type="radio" id="shareTime72" name="shareTime" value="72">
+                            <label for="shareTime72">72 Hours</label>
+                            <input type="radio" id="shareTime168" name="shareTime" value="168">
+                            <label for="shareTime168">7 Days</label>
+                        </div>
+                    </div>
+                    <div class="qr-container">
+                        <div id="qrcode"></div>
+                        <p>Scan this QR code to access shared documents</p>
+                        <div class="share-link-container">
+                            <input type="text" id="shareLink" readonly>
+                            <button onclick="copyShareLink()" class="copy-btn">
+                                <i class="fas fa-copy"></i> Copy Link
+                            </button>
+                        </div>
+                        <button onclick="generateShareLink()" class="generate-btn">
+                            <i class="fas fa-sync-alt"></i> Generate New Link
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Access Documents Modal -->
+        <div id="accessModal" class="modal">
+            <div class="access-modal-content">
+                <span class="close-btn" onclick="closeAccessModal()">&times;</span>
+                <h2>Receive Documents</h2>
+                <div class="access-options">
+                    <div class="qr-scanner-container">
+                        <h3>Scan QR Code</h3>
+                        <div id="qr-reader"></div>
+                        <button onclick="startQRScanner()" class="scan-btn">
+                            <i class="fas fa-camera"></i> Start Scanner
+                        </button>
+                    </div>
+                    <div class="link-input-container">
+                        <h3>Or Enter Share Link</h3>
+                        <div class="share-link-input">
+                            <input type="text" id="accessLink" placeholder="Paste share link here">
+                            <button onclick="accessSharedDocuments()" class="access-link-btn">
+                                <i class="fas fa-arrow-right"></i> Access
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Auto-submit form when file is selected
+        document.querySelectorAll('.file-input').forEach(input => {
+            input.addEventListener('change', function() {
+                this.closest('form').submit();
+            });
+        });
+        
+        // Show full preview modal
+        function showFullPreview(filename) {
+            const modal = document.getElementById('previewModal');
+            const pdfPreview = document.getElementById('pdfPreview');
+            const imagePreview = document.getElementById('imagePreview');
+            
+            if (filename.endsWith('.pdf')) {
+                pdfPreview.style.display = 'block';
+                imagePreview.style.display = 'none';
+                pdfPreview.src = "{{ url_for('uploaded_file', user_id=session['user_id'], filename='') }}" + filename + "#toolbar=0&navpanes=0";
+            } else {
+                pdfPreview.style.display = 'none';
+                imagePreview.style.display = 'block';
+                imagePreview.src = "{{ url_for('uploaded_file', user_id=session['user_id'], filename='') }}" + filename;
+            }
+            
+            modal.style.display = 'block';
+        }
+        
+        // Close modal
+        function closeModal() {
+            document.getElementById('previewModal').style.display = 'none';
+        }
+        
+        // Show extracted data modal
+        function showExtractedData(docName) {
+            const modal = document.getElementById('extractedDataModal');
+            const content = document.getElementById('extractedDataContent');
+            const docTypeBadge = document.getElementById('documentTypeBadge');
+            
+            // Set document type badge
+            docTypeBadge.textContent = docName;
+            
+            // Show loading state
+            content.innerHTML = `
+                <div class="ocr-processing">
+                    <i class="fas fa-spinner ocr-spinner"></i>
+                    <span>Extracting text from document...</span>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+            
+            fetch(`/api/documents/${docName}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.document && data.document.extracted_data) {
+                        let html = '';
+                        const extractedData = data.document.extracted_data;
+                        
+                        // Show raw text from OCR
+                        html = `
+                            <div class="text-copy-container">
+                            <div class="text-content">${extractedData.raw_text || extractedData}</div>
+                            </div>
+                        `;
+                        
+                        content.innerHTML = html;
+                    } else {
+                        content.innerHTML = `
+                            <div class="no-data-message">
+                                <i class="fas fa-info-circle"></i>
+                                <p>No text could be extracted from this document.</p>
+                                <p>Please try uploading a clearer version.</p>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching extracted data:', error);
+                    content.innerHTML = `
+                        <div class="error-message">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>Error loading document details. Please try again.</p>
+                        </div>
+                    `;
+                });
+        }
+
+        // Copy raw text to clipboard
+        function copyRawText() {
+            const rawText = document.querySelector('.raw-text').innerText;
+            navigator.clipboard.writeText(rawText)
+                .then(() => {
+                    alert('Text copied to clipboard!');
+                })
+                .catch(err => {
+                    console.error('Failed to copy text: ', err);
+                });
+        }
+        
+        // Close extracted data modal
+        function closeExtractedModal() {
+            document.getElementById('extractedDataModal').style.display = 'none';
+        }
+        
+        // Show QR Share modal
+        function showQRShare() {
+            document.getElementById('qrShareModal').style.display = 'block';
+            generateShareLink();
+        }
+
+        // Close QR modal
+        function closeQRModal() {
+            document.getElementById('qrShareModal').style.display = 'none';
+        }
+
+        // Generate share link and QR code
+        function generateShareLink() {
+            const selectedDocs = Array.from(document.querySelectorAll('input[name="share_docs"]:checked'))
+                .map(cb => cb.value);
+            
+            if (selectedDocs.length === 0) {
+                alert('Please select at least one document to share');
+                return;
+            }
+
+            const shareSettings = {
+                documents: selectedDocs,
+                allowDownload: document.getElementById('allowDownload').checked,
+                expireHours: document.querySelector('input[name="shareTime"]:checked').value,
+                userId: '{{ session["user_id"] }}'
+            };
+
+            // Create share link
+            const shareLink = window.location.origin + 
+                '/shared/' + btoa(JSON.stringify(shareSettings));
+
+            // Update share link input
+            document.getElementById('shareLink').value = shareLink;
+
+            // Generate QR Code
+            document.getElementById('qrcode').innerHTML = '';
+            new QRCode(document.getElementById('qrcode'), {
+                text: shareLink,
+                width: 200,
+                height: 200
+            });
+        }
+
+        // Copy share link to clipboard
+        function copyShareLink() {
+            const shareLink = document.getElementById('shareLink');
+            shareLink.select();
+            document.execCommand('copy');
+            alert('Link copied to clipboard!');
+        }
+
+        // Show access modal
+        function showAccessModal() {
+            document.getElementById('accessModal').style.display = 'block';
+        }
+
+        // Close access modal
+        function closeAccessModal() {
+            document.getElementById('accessModal').style.display = 'none';
+            if (window.html5QrcodeScanner) {
+                window.html5QrcodeScanner.clear();
+            }
+        }
+
+        // Start QR code scanner
+        function startQRScanner() {
+            const qrContainer = document.getElementById('qr-reader');
+            
+            window.html5QrcodeScanner = new Html5QrcodeScanner(
+                "qr-reader", { fps: 10, qrbox: 250 }
+            );
+
+            window.html5QrcodeScanner.render((decodedText) => {
+                window.html5QrcodeScanner.clear();
+                document.getElementById('accessLink').value = decodedText;
+                accessSharedDocuments();
+            });
+        }
+
+        // Access shared documents via link or QR code
+        function accessSharedDocuments() {
+            const shareLink = document.getElementById('accessLink').value.trim();
+            
+            if (!shareLink) {
+                alert('Please enter a valid share link or scan a QR code');
+                return;
+            }
+
+            try {
+                const shareData = JSON.parse(atob(shareLink.split('/shared/')[1]));
+                window.location.href = shareLink;
+            } catch (e) {
+                alert('Invalid share link format');
+            }
+        }
+
+        // Toggle notifications dropdown
+        function toggleNotifications() {
+            const dropdown = document.getElementById('notificationDropdown');
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // Mark all notifications as read
+        function markAllAsRead() {
+            fetch('/api/notifications/read', {
+                method: 'POST',
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.querySelectorAll('.notification-item').forEach(item => {
+                        item.classList.remove('unread');
+                    });
+                    const badge = document.querySelector('.notification-badge');
+                    if (badge) badge.remove();
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        // Approve document share request
+        function approveShare(requestId) {
+            fetch(`/api/share/approve/${requestId}`, {
+                method: 'POST',
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    location.reload();
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        // Deny document share request
+        function denyShare(requestId) {
+            fetch(`/api/share/deny/${requestId}`, {
+                method: 'POST',
+                credentials: 'same-origin'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    location.reload();
+                }
+            })
+            .catch(error => console.error('Error:', error));
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.notification-menu')) {
+                const dropdown = document.getElementById('notificationDropdown');
+                if (dropdown.style.display === 'block') {
+                    dropdown.style.display = 'none';
+                }
+            }
+        });
+
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            if (event.target.id === 'previewModal') {
+                closeModal();
+            }
+            if (event.target.id === 'extractedDataModal') {
+                closeExtractedModal();
+            }
+            if (event.target.id === 'qrShareModal') {
+                closeQRModal();
+            }
+            if (event.target.id === 'accessModal') {
+                closeAccessModal();
+            }
+        }
+    </script>
+</body>
+</html>

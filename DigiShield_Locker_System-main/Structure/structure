@@ -1,0 +1,40 @@
+digilocker/
+├── app/
+│   ├── __init__.py
+│   ├── auth/
+│   │   ├── __init__.py
+│   │   └── routes.py
+│   ├── admin/
+│   │   ├── __init__.py
+│   │   └── routes.py
+│   ├── documents/
+│   │   ├── __init__.py
+│   │   └── routes.py
+│   ├── models.py
+│   └── utils.py
+├── config/
+│   ├── __init__.py
+│   └── config.py
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│   │   └── main.js
+│   └── images/
+├── templates/
+│   ├── auth/
+│   │   ├── login.html
+│   │   └── register.html
+│   ├── admin/
+│   │   ├── admin_login.html
+│   │   └── admin_panel.html
+│   └── documents/
+│       ├── index.html
+│       └── profile.html
+├── instance/
+├── uploads/
+├── extracted_data/
+├── .gitignore
+├── README.md
+├── requirements.txt
+└── run.py
